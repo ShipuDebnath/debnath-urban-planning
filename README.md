@@ -2,6 +2,8 @@
 
 One of the four sites of Debnath Studio. 20 study projects, each a full 3D model you can orbit, walk or fly through.
 
+**Live site:** https://shipudebnath.github.io/debnath-urban-planning/
+
 ## Put it online with GitHub Pages
 1. Make a new repository named `debnath-urban-planning` and put everything in this folder into it. The easiest way is **GitHub Desktop** (Add local repository, then Publish): the web page takes only 100 files at a time.
 2. Open **Settings → Pages**, choose **Deploy from a branch**, branch `main`, folder `/ (root)`, and save.

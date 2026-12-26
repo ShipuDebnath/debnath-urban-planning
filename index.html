@@ -663,7 +663,7 @@ input[type=range].s3r::-moz-range-thumb{width:14px;height:14px;border-radius:50%
         <label><span class="mono">Site and brief</span><textarea id="f-brief" placeholder="Location, size, timing, what matters most."></textarea></label>
         <div class="err" id="err" role="alert"></div>
         <button class="pill hot mag" type="submit" style="justify-self:start">Prepare enquiry</button>
-        <div id="brief" aria-live="polite"><span class="mono">Ready. Copy it and email it to <span id="mail2"></span></span><pre id="briefTxt"></pre>
+        <div id="brief" aria-live="polite"><span class="mono">Ready. Copy it and send it to <span id="mail2"></span></span><pre id="briefTxt"></pre>
           <div><button class="pill" type="button" id="copy">Copy enquiry</button> <span class="mono" id="copied"></span></div></div>
       </form>
     </div>
@@ -741,7 +741,9 @@ const wrapChars=(el)=>{const t=el.textContent;el.textContent='';el.setAttribute(
 window.BY=BY;const SITE=window.AL_SITE,FL=SITE.fields,FK=SITE.field,OWN=FL[FK];
 /* a link to one of the four sites: this one, another one, or its place kept until the address is written in site.config.js */
 const fHref=k=>k===FK?'':(FL[k].url||''),fTgt=(()=>{try{return top===self?'_self':'_blank'}catch(e){return'_blank'}})();
-const COPY=OWN.home;$('#lgf').textContent=OWN.name;document.title=SITE.name+' · '+OWN.name;$$('#mail,#mail2').forEach(e=>{e.textContent=SITE.email;if(e.tagName==='A')e.href='mailto:'+SITE.email});
+const COPY=OWN.home;$('#lgf').textContent=OWN.name;document.title=SITE.name+' · '+OWN.name;/* contact: the email address, or while it is empty the link */
+const REACH=SITE.email?{t:SITE.email,h:'mailto:'+SITE.email}:{t:(SITE.link||'').replace(/^https?:\/\//,''),h:SITE.link||'#contact'};
+$$('#mail,#mail2').forEach(e=>{e.textContent=REACH.t;if(e.tagName==='A'){e.href=REACH.h;if(!SITE.email){e.target='_blank';e.rel='noopener'}}});
 $('#nvf').innerHTML=Object.keys(FL).map(k=>k===FK?`<a class="t" href="#${OWN.id}" data-go="s:${OWN.id}">${OWN.short}</a>`:fHref(k)?`<a class="t" href="${esc(fHref(k))}" target="${fTgt}" rel="noopener">${FL[k].short}</a>`:`<a class="t" href="#fields" data-go="s:fields">${FL[k].short}</a>`).join('');
 $('#mq').innerHTML=COPY.mq.map(x=>`<span>${x}</span>`).join('');
 $('#nums').innerHTML=[[P.length,'Study projects, each a full 3D model'],[new Set(P.map(p=>p.l)).size,'Places'],[new Set(P.map(p=>p.c)).size,'Countries'],[Object.keys(FL).length,'Fields of work']].map(([n,t])=>`<div><b data-n="${n}">0</b><span class="mono">${t}</span></div>`).join('');
@@ -800,7 +802,7 @@ $('#foot').innerHTML=`<div class="big" aria-hidden="true">Debnath Studio</div>
   <div><h5>Fields</h5><ul>${Object.keys(FL).map(k=>`<li>${k===FK?`<button data-go="s:${OWN.id}">${OWN.name}</button>`:fHref(k)?`<a href="${esc(fHref(k))}" target="${fTgt}" rel="noopener">${FL[k].name}</a>`:`<button data-go="s:fields">${FL[k].name}</button>`}</li>`).join('')}</ul></div>
   <div><h5>Featured work</h5><ul>${FEAT.slice(0,6).map(s=>`<li><button data-go="p:${s}">${esc(BY[s].t)}</button></li>`).join('')}</ul></div>
   <div><h5>Explore</h5><ul><li><button data-go="s:projects">All projects</button></li><li><button data-go="s:studio">Studio</button></li><li><button data-go="s:services">Services</button></li><li><button data-go="s:journal">Journal</button></li><li><button data-go="s:contact">Contact</button></li></ul></div>
-  <div><h5>Contact</h5><ul><li><a href="mailto:${SITE.email}">${SITE.email}</a></li></ul></div>
+  <div><h5>Contact</h5><ul><li><a href="${esc(REACH.h)}"${SITE.email?'':' target="_blank" rel="noopener"'}>${esc(REACH.t)}</a></li></ul></div>
  </div>
  <div class="btm"><span class="mono">© 2026 Debnath Studio · All projects are study projects: sites, clients and figures are imagined · 3D people built with MPFB/MakeHuman community assets (CC0; CC-BY 4.0 by Elvaerwyn, punkduck, Mindfront, Culturalibre, Janexx)</span><button class="mono" data-go="s:top" style="color:var(--ink)">Back to top ↑</button></div>`;
 (function(){const m=$('#mani');const parts=[];m.childNodes.forEach(n=>{if(n.nodeType===3)n.textContent.split(/(\s+)/).forEach(t=>{if(t.trim())parts.push(['t',t]);else if(t)parts.push(['s',' '])});else parts.push(['e',n.textContent])});
@@ -902,7 +904,7 @@ addEventListener('hashchange',fromHash);
 /* form */
 $('#form').addEventListener('submit',e=>{e.preventDefault();const n=$('#f-name').value.trim(),m=$('#f-mail').value.trim(),t=$('#f-type').value,b=$('#f-brief').value.trim(),err=$('#err');
  if(!n||!/^\S+@\S+\.\S+$/.test(m)){err.textContent='Enter your name and a valid email so we can reply.';return}err.textContent='';
- $('#briefTxt').textContent=`To: ${SITE.email}\nSubject: New enquiry · ${t}\n\nName: ${n}\nEmail: ${m}\nProject type: ${t}\n\n${b||'(no brief added)'}`;$('#brief').classList.add('on')});
+ $('#briefTxt').textContent=`To: ${REACH.t}\nSubject: New enquiry · ${t}\n\nName: ${n}\nEmail: ${m}\nProject type: ${t}\n\n${b||'(no brief added)'}`;$('#brief').classList.add('on')});
 $('#copy').addEventListener('click',async()=>{const el=$('#copied');try{await navigator.clipboard.writeText($('#briefTxt').textContent);el.textContent='Copied'}catch(x){el.textContent='Select the text and copy it'}});
 
 /* ============ shapes ============ */
